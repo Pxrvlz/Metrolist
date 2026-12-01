@@ -15,6 +15,7 @@ import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.ProxySelector
 import java.net.ServerSocket
+import java.net.Socket
 import java.net.SocketAddress
 import java.net.URI
 import java.net.UnknownHostException
@@ -108,7 +109,8 @@ class AppProxyTest {
                             val lines = headers.split("\r\n")
                             seenRequestLine = lines.firstOrNull()
                             val authHeader =
-                                lines.firstOrNull { it.startsWith("Proxy-Authorization:", ignoreCase = true) }
+                                lines
+                                    .firstOrNull { it.startsWith("Proxy-Authorization:", ignoreCase = true) }
                                     ?.substringAfter(':')
                                     ?.trim()
                             val out = client.getOutputStream()
@@ -222,7 +224,7 @@ class AppProxyTest {
                             }
                             input.readNBytes(2)
 
-                            java.net.Socket(InetAddress.getLoopbackAddress(), targetServer.localPort).use { upstream ->
+                            Socket(InetAddress.getLoopbackAddress(), targetServer.localPort).use { upstream ->
                                 output.write(byteArrayOf(0x05, 0x00, 0x00, 0x01, 127, 0, 0, 1, 0, 0))
                                 output.flush()
                                 val t = thread(isDaemon = true) { runCatching { input.copyTo(upstream.getOutputStream()) } }

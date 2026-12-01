@@ -138,10 +138,11 @@ internal class LoopbackHttpConnectRelay(
             val method = parts[0].uppercase()
             val target = parts[1]
             if (method == "CONNECT") {
-                val (targetHost, targetPort) = parseConnectTarget(target) ?: run {
-                    writeHttpError(output, 400, "Bad Request")
-                    return
-                }
+                val (targetHost, targetPort) =
+                    parseConnectTarget(target) ?: run {
+                        writeHttpError(output, 400, "Bad Request")
+                        return
+                    }
                 upstream = openUpstreamTunnel(targetHost, targetPort)
                 activeSockets.add(upstream)
                 client.soTimeout = 0
@@ -179,11 +180,21 @@ internal class LoopbackHttpConnectRelay(
                 AppProxyType.HTTP, AppProxyType.HTTPS -> {
                     val request =
                         buildString {
-                            append("CONNECT ").append(targetHost).append(':').append(targetPort).append(" HTTP/1.1\r\n")
-                            append("Host: ").append(targetHost).append(':').append(targetPort).append("\r\n")
+                            append("CONNECT ")
+                            append(targetHost)
+                            append(':')
+                            append(targetPort)
+                            append(" HTTP/1.1\r\n")
+                            append("Host: ")
+                            append(targetHost)
+                            append(':')
+                            append(targetPort)
+                            append("\r\n")
                             if (config.username.isNotEmpty() || config.password.isNotEmpty()) {
                                 val cred = Credentials.basic(config.username, config.password, StandardCharsets.UTF_8)
-                                append("Proxy-Authorization: ").append(cred).append("\r\n")
+                                append("Proxy-Authorization: ")
+                                append(cred)
+                                append("\r\n")
                             }
                             append("\r\n")
                         }
@@ -193,7 +204,12 @@ internal class LoopbackHttpConnectRelay(
                     val responseBytes =
                         readHttpHeaderBlock(proxySocket.getInputStream())
                             ?: throw IOException("Proxy closed connection during CONNECT")
-                    val statusLine = responseBytes.toString(StandardCharsets.ISO_8859_1).lineSequence().firstOrNull().orEmpty()
+                    val statusLine =
+                        responseBytes
+                            .toString(StandardCharsets.ISO_8859_1)
+                            .lineSequence()
+                            .firstOrNull()
+                            .orEmpty()
                     val code = statusLine.split(' ').getOrNull(1)?.toIntOrNull()
                     if (code !in 200..299) {
                         throw IOException("Proxy CONNECT failed with status ${code ?: -1}")
@@ -245,7 +261,10 @@ internal class LoopbackHttpConnectRelay(
         val greeting = readExactBytes(input, 2)
         if (greeting[0].toInt() != 0x05) throw IOException("Invalid SOCKS5 version")
         when (greeting[1].toInt() and 0xff) {
-            0x00 -> Unit
+            0x00 -> {
+                Unit
+            }
+
             0x02 -> {
                 if (!hasAuth) throw IOException("SOCKS5 proxy requires authentication")
                 val userBytes = config.username.toByteArray(StandardCharsets.UTF_8)
@@ -263,7 +282,9 @@ internal class LoopbackHttpConnectRelay(
                 if (authReply[1].toInt() != 0x00) throw IOException("SOCKS5 authentication failed")
             }
 
-            else -> throw IOException("SOCKS5 authentication method rejected")
+            else -> {
+                throw IOException("SOCKS5 authentication method rejected")
+            }
         }
 
         val hostBytes = targetHost.toByteArray(StandardCharsets.UTF_8)
@@ -285,13 +306,22 @@ internal class LoopbackHttpConnectRelay(
             throw IOException("SOCKS5 connect failed (${replyHeader[1].toInt() and 0xff})")
         }
         when (replyHeader[3].toInt() and 0xff) {
-            0x01 -> readExactBytes(input, 4 + 2)
+            0x01 -> {
+                readExactBytes(input, 4 + 2)
+            }
+
             0x03 -> {
                 val len = readExactBytes(input, 1)[0].toInt() and 0xff
                 readExactBytes(input, len + 2)
             }
-            0x04 -> readExactBytes(input, 16 + 2)
-            else -> throw IOException("Unknown SOCKS5 address type")
+
+            0x04 -> {
+                readExactBytes(input, 16 + 2)
+            }
+
+            else -> {
+                throw IOException("Unknown SOCKS5 address type")
+            }
         }
     }
 

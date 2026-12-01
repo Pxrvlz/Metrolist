@@ -90,7 +90,14 @@ fun ProxySettingsScreen(colorScheme: ColorScheme) {
     var enabled by remember { mutableStateOf(settings.windowsProxyEnabled) }
     var proxyType by remember { mutableStateOf(settings.windowsProxyType) }
     var hostInput by remember { mutableStateOf(settings.windowsProxyHost) }
-    var portInput by remember { mutableStateOf(settings.windowsProxyPort.takeIf { it > 0 }?.toString().orEmpty()) }
+    var portInput by remember {
+        mutableStateOf(
+            settings.windowsProxyPort
+                .takeIf { it > 0 }
+                ?.toString()
+                .orEmpty(),
+        )
+    }
     var usernameInput by remember { mutableStateOf(settings.windowsProxyUsername) }
     val passwordState = remember { TextFieldState(settings.windowsProxyPassword) }
     var passwordVisible by remember { mutableStateOf(false) }

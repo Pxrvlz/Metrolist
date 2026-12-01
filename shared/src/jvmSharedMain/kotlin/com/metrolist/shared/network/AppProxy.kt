@@ -34,6 +34,7 @@ import javax.net.SocketFactory
 import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
+import java.net.Authenticator as JavaAuthenticator
 
 private const val MAX_TRACE_RESPONSE_BYTES = 8 * 1024
 private const val TEST_CONNECT_TIMEOUT_SECONDS = 10L
@@ -312,15 +313,17 @@ object AppProxyManager {
 
     private fun ensureSocksAuthenticatorInstalled() {
         if (!socksAuthenticatorInstalled.compareAndSet(false, true)) return
-        java.net.Authenticator.setDefault(
-            object : java.net.Authenticator() {
+        JavaAuthenticator.setDefault(
+            object : JavaAuthenticator() {
                 override fun getPasswordAuthentication(): PasswordAuthentication? {
                     val isProxyRequest =
                         requestorType == RequestorType.PROXY ||
                             requestingProtocol.equals("SOCKS5", ignoreCase = true)
                     if (!isProxyRequest) return null
-                    val config = (testSocksOverride ?: activeConfig).takeIf { it.isActive && it.type == AppProxyType.SOCKS5 }
-                        ?: return null
+                    val config =
+                        (testSocksOverride ?: activeConfig)
+                            .takeIf { it.isActive && it.type == AppProxyType.SOCKS5 }
+                            ?: return null
                     if (config.username.isEmpty() && config.password.isEmpty()) return null
                     return PasswordAuthentication(config.username, config.password.toCharArray())
                 }
