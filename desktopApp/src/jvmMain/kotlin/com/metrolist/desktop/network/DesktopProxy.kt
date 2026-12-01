@@ -260,29 +260,24 @@ internal class LoopbackHttpConnectRelay(
         output.flush()
         val greeting = readExactBytes(input, 2)
         if (greeting[0].toInt() != 0x05) throw IOException("Invalid SOCKS5 version")
-        when (greeting[1].toInt() and 0xff) {
-            0x00 -> Unit
-
-            0x02 -> {
-                if (!hasAuth) throw IOException("SOCKS5 proxy requires authentication")
-                val userBytes = config.username.toByteArray(StandardCharsets.UTF_8)
-                val passBytes = config.password.toByteArray(StandardCharsets.UTF_8)
-                if (userBytes.size > 255 || passBytes.size > 255) throw IOException("SOCKS5 credentials too long")
-                val authPacket = ByteArray(3 + userBytes.size + passBytes.size)
-                authPacket[0] = 0x01
-                authPacket[1] = userBytes.size.toByte()
-                userBytes.copyInto(authPacket, 2)
-                authPacket[2 + userBytes.size] = passBytes.size.toByte()
-                passBytes.copyInto(authPacket, 3 + userBytes.size)
-                output.write(authPacket)
-                output.flush()
-                val authReply = readExactBytes(input, 2)
-                if (authReply[1].toInt() != 0x00) throw IOException("SOCKS5 authentication failed")
-            }
-
-            else -> {
-                throw IOException("SOCKS5 authentication method rejected")
-            }
+        val authMethod = greeting[1].toInt() and 0xff
+        if (authMethod == 0x02) {
+            if (!hasAuth) throw IOException("SOCKS5 proxy requires authentication")
+            val userBytes = config.username.toByteArray(StandardCharsets.UTF_8)
+            val passBytes = config.password.toByteArray(StandardCharsets.UTF_8)
+            if (userBytes.size > 255 || passBytes.size > 255) throw IOException("SOCKS5 credentials too long")
+            val authPacket = ByteArray(3 + userBytes.size + passBytes.size)
+            authPacket[0] = 0x01
+            authPacket[1] = userBytes.size.toByte()
+            userBytes.copyInto(authPacket, 2)
+            authPacket[2 + userBytes.size] = passBytes.size.toByte()
+            passBytes.copyInto(authPacket, 3 + userBytes.size)
+            output.write(authPacket)
+            output.flush()
+            val authReply = readExactBytes(input, 2)
+            if (authReply[1].toInt() != 0x00) throw IOException("SOCKS5 authentication failed")
+        } else if (authMethod != 0x00) {
+            throw IOException("SOCKS5 authentication method rejected")
         }
 
         val hostBytes = targetHost.toByteArray(StandardCharsets.UTF_8)
