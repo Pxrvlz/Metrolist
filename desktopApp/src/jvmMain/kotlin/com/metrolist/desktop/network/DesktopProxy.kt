@@ -261,9 +261,7 @@ internal class LoopbackHttpConnectRelay(
         val greeting = readExactBytes(input, 2)
         if (greeting[0].toInt() != 0x05) throw IOException("Invalid SOCKS5 version")
         when (greeting[1].toInt() and 0xff) {
-            0x00 -> {
-                Unit
-            }
+            0x00 -> Unit
 
             0x02 -> {
                 if (!hasAuth) throw IOException("SOCKS5 proxy requires authentication")
