@@ -5,7 +5,11 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 
 object PublicArtworkDns : Dns {
-    override fun lookup(hostname: String): List<InetAddress> = artworkAddresses(hostname, Dns.SYSTEM.lookup(hostname))
+    override fun lookup(hostname: String): List<InetAddress> {
+        val addresses = Dns.SYSTEM.lookup(hostname)
+        if (AppProxyManager.isActiveProxyHost(hostname)) return addresses
+        return artworkAddresses(hostname, addresses)
+    }
 }
 
 internal fun artworkAddresses(

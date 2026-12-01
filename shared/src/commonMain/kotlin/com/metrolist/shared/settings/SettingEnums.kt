@@ -206,3 +206,9 @@ enum class GridItemSize {
 }
 
 enum class SongShareLink { YOUTUBE_MUSIC, SONG_LINK }
+
+enum class AppProxyType {
+    HTTP,
+    HTTPS,
+    SOCKS5,
+}

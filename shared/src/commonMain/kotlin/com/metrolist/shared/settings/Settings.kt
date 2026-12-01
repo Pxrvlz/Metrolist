@@ -219,6 +219,12 @@ import com.metrolist.shared.constants.UseLegacyShuffleKey
 import com.metrolist.shared.constants.VarispeedKey
 import com.metrolist.shared.constants.VideoViewerVisibleKey
 import com.metrolist.shared.constants.VoiceSearchEnabledKey
+import com.metrolist.shared.constants.WindowsProxyEnabledKey
+import com.metrolist.shared.constants.WindowsProxyHostKey
+import com.metrolist.shared.constants.WindowsProxyPasswordKey
+import com.metrolist.shared.constants.WindowsProxyPortKey
+import com.metrolist.shared.constants.WindowsProxyTypeKey
+import com.metrolist.shared.constants.WindowsProxyUsernameKey
 import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
@@ -759,6 +765,12 @@ class Settings(
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
     var desktopRenderBackend by preference(DesktopRenderBackendKey, "AUTO")
+    var windowsProxyEnabled by preference(WindowsProxyEnabledKey, false)
+    var windowsProxyType by preference(WindowsProxyTypeKey, AppProxyType.HTTP)
+    var windowsProxyHost by preference(WindowsProxyHostKey, "")
+    var windowsProxyPort by preference(WindowsProxyPortKey, 0)
+    var windowsProxyUsername by preference(WindowsProxyUsernameKey, "")
+    var windowsProxyPassword by preference(WindowsProxyPasswordKey, "")
 
     /** Disabling Devtools clears playback overrides because playback reads them even while Devtools are hidden. */
     fun setDevtoolsEnabled(enabled: Boolean) {
@@ -1416,6 +1428,8 @@ class Settings(
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
+                    WindowsProxyUsernameKey,
+                    WindowsProxyPasswordKey,
                 )
         private val nonPortableKeys =
             secureSettingsKeys +
@@ -1453,6 +1467,10 @@ class Settings(
                     DevtoolsPlaybackClientKey,
                     DevtoolsBenchmarkClientsKey,
                     DesktopRenderBackendKey,
+                    WindowsProxyEnabledKey,
+                    WindowsProxyTypeKey,
+                    WindowsProxyHostKey,
+                    WindowsProxyPortKey,
                     "playbackClientHealthJson",
                     "appleMusicArtistCacheJson",
                     LastFmArtistCacheJsonKey,

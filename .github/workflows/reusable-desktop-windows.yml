@@ -44,19 +44,18 @@ on:
       SENTRY_AUTH_TOKEN:
         required: false
       LASTFM_API_KEY:
-        required: true
+        required: false
       LASTFM_SECRET:
-        required: true
+        required: false
       LYPRIO_BASE_URL:
-        required: true
+        required: false
       LYPRIO_HMAC_KEY:
-        required: true
+        required: false
 
 jobs:
   package:
     name: ${{ matrix.arch }} ZIP
-    # Blacksmith has no Windows ARM64 runners; GitHub's native one avoids cross-building the runtime and launcher.
-    runs-on: ${{ matrix.arch == 'arm64' && (vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || 'blacksmith-4vcpu-windows-2025' }}
+    runs-on: ${{ matrix.arch == 'arm64' && (vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || 'windows-latest' }}
     timeout-minutes: ${{ matrix.arch == 'arm64' && 60 || 30 }}
     strategy:
       fail-fast: false
@@ -84,8 +83,12 @@ jobs:
           if [[ "$UPLOAD_SENTRY" == "true" ]]; then
             test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
           fi
-          test -n "$LYPRIO_BASE_URL" || { echo "LYPRIO_BASE_URL is required" >&2; exit 1; }
-          test -n "$LYPRIO_HMAC_KEY" || { echo "LYPRIO_HMAC_KEY is required" >&2; exit 1; }
+          if [[ -n "$LYPRIO_BASE_URL" || -n "$LYPRIO_HMAC_KEY" ]]; then
+            test -n "$LYPRIO_BASE_URL" && test -n "$LYPRIO_HMAC_KEY" || {
+              echo "LYPRIO_BASE_URL and LYPRIO_HMAC_KEY must be configured together" >&2
+              exit 1
+            }
+          fi
 
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
@@ -168,7 +171,7 @@ jobs:
           rm -rf dist
           verification=()
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
-            verification+=(:desktopApp:jvmTest)
+            verification+=(:shared:desktopTest :desktopApp:jvmTest :shared:ktlintCheck :desktopApp:ktlintCheck)
           fi
           ./gradlew "${verification[@]}" \
             :desktopApp:assembleWindowsRelease \

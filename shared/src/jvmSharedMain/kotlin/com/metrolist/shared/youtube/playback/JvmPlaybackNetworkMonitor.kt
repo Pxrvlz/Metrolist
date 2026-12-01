@@ -1,5 +1,6 @@
 package com.metrolist.shared.youtube.playback
 
+import com.metrolist.shared.network.AppProxyManager
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,10 +92,15 @@ private fun snapshotNetworkState(playbackUrl: String?): PlaybackNetworkState {
             ?.toList()
             .orEmpty()
             .filter { network -> runCatching { network.isUp }.getOrDefault(false) }
+    val appProxy = AppProxyManager.currentConfig()
     val proxies =
-        listOf("https", "http", "socks").mapNotNull { scheme ->
-            System.getProperty("$scheme.proxyHost")?.takeIf(String::isNotBlank)?.let { host ->
-                host to System.getProperty("$scheme.proxyPort").orEmpty()
+        if (appProxy.isActive) {
+            listOf(appProxy.normalizedHost to appProxy.port.toString())
+        } else {
+            listOf("https", "http", "socks").mapNotNull { scheme ->
+                System.getProperty("$scheme.proxyHost")?.takeIf(String::isNotBlank)?.let { host ->
+                    host to System.getProperty("$scheme.proxyPort").orEmpty()
+                }
             }
         }
     val hosts =
@@ -102,7 +108,12 @@ private fun snapshotNetworkState(playbackUrl: String?): PlaybackNetworkState {
             listOf(runCatching { playbackUrl?.let(::URI)?.host }.getOrNull() ?: "music.youtube.com")
         }
     val addresses = interfaces.flatMap { network -> network.inetAddresses.toList().map { it to network.name } }.toMap()
-    return playbackRouteState(hosts, addresses, proxies.joinToString())
+    val proxySignature =
+        listOfNotNull(
+            proxies.joinToString().takeIf(String::isNotEmpty),
+            AppProxyManager.fingerprint().takeIf(String::isNotEmpty),
+        ).joinToString("|")
+    return playbackRouteState(hosts, addresses, proxySignature)
 }
 
 internal fun playbackRouteState(

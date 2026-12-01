@@ -5779,4 +5779,31 @@
     <string name="diagnostics_override" translatable="false">%1$s override</string>
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
+    <string name="settings_proxy_title">Proxy</string>
+    <string name="settings_proxy_overview">Route only Metrolist traffic through a proxy</string>
+    <string name="proxy_enable_title">Use built-in proxy</string>
+    <string name="proxy_enable_description">Send Metrolist traffic through this proxy without changing your Windows system proxy. When turned off, Metrolist follows your Windows system proxy.</string>
+    <string name="proxy_type_section">Proxy protocol</string>
+    <string name="proxy_type_http">HTTP</string>
+    <string name="proxy_type_https">HTTPS</string>
+    <string name="proxy_type_socks5">SOCKS5</string>
+    <string name="proxy_server_section">Server</string>
+    <string name="proxy_host_label">Host</string>
+    <string name="proxy_host_placeholder">127.0.0.1 or proxy.example.com</string>
+    <string name="proxy_port_label">Port</string>
+    <string name="proxy_port_placeholder">10808</string>
+    <string name="proxy_auth_section">Authentication (optional)</string>
+    <string name="proxy_username_label">Username</string>
+    <string name="proxy_password_label">Password</string>
+    <string name="proxy_apply">Apply</string>
+    <string name="proxy_applied_message">Proxy settings applied</string>
+    <string name="proxy_validation_error">Enter a valid proxy host and a port between 1 and 65535.</string>
+    <string name="proxy_test_connection">Test connection</string>
+    <string name="proxy_testing_connection">Testing connection…</string>
+    <string name="proxy_test_success">Connected to YouTube Music (HTTP %1$d, %2$d ms)</string>
+    <string name="proxy_test_ip_location">Exit IP: %1$s (%2$s)</string>
+    <string name="proxy_test_ip_only">Exit IP: %1$s</string>
+    <string name="proxy_test_failed">Connection failed: %1$s</string>
+    <string name="proxy_test_http_error">YouTube Music returned HTTP %1$d (%2$d ms)</string>
+    <string name="proxy_localhost_note">Local addresses and LAN devices bypass the proxy automatically.</string>
 </resources>

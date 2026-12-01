@@ -134,6 +134,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             add(SettingsPageId.BACKUP_RESTORE)
             add(SettingsPageId.UPDATES)
             add(SettingsPageId.ABOUT)
+            if (OsUtil.isWindows) add(SettingsPageId.PROXY)
             if (devtoolsUnlocked) add(SettingsPageId.DEVTOOLS)
         }
     val availablePages =
@@ -568,6 +569,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
 
                                 SettingsPageId.DEVTOOLS -> {
                                     DevtoolsSettingsScreen(colorScheme)
+                                }
+
+                                SettingsPageId.PROXY -> {
+                                    ProxySettingsScreen(colorScheme)
                                 }
 
                                 SettingsPageId.ABOUT -> {

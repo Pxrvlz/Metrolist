@@ -158,6 +158,23 @@ fun rememberMetrolistSettingsRegistry(
                         }
                     }
 
+                    SettingsPageId.SUPPORTED_LINKS -> {
+                        listOf(
+                            Res.string.settings_open_supported_links_title,
+                            Res.string.settings_supported_links_overview,
+                        )
+                    }
+
+                    SettingsPageId.PROXY -> {
+                        listOf(
+                            Res.string.proxy_enable_title,
+                            Res.string.proxy_type_section,
+                            Res.string.proxy_server_section,
+                            Res.string.proxy_auth_section,
+                            Res.string.proxy_test_connection,
+                        )
+                    }
+
                     SettingsPageId.ABOUT -> {
                         listOf(
                             Res.string.credits_creator_section,
@@ -243,6 +260,13 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.NEUTRAL,
     )
     customPage(
+        SettingsPageId.PROXY,
+        stringResource(Res.string.settings_proxy_title),
+        stringResource(Res.string.settings_proxy_overview),
+        MetrolistIcons.Outlined.VpnKey,
+        SettingsTone.CYAN,
+    )
+    customPage(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
         stringResource(Res.string.settings_supported_links_overview),
@@ -260,7 +284,12 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
+    builder.rootGroup(
+        stringResource(Res.string.settings_privacy_security),
+        *listOf(SettingsPageId.PRIVACY, SettingsPageId.PROXY)
+            .filter { it == SettingsPageId.PRIVACY || it in host.availablePages }
+            .toTypedArray(),
+    )
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
         *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
