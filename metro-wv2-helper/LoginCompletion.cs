@@ -40,7 +40,13 @@ namespace MetroWv2Helper
             var scheme = uri.Scheme.ToLowerInvariant();
             if (scheme != "http" && scheme != "https" && scheme != "socks5")
                 throw new ArgumentException("Unsupported proxy scheme");
-            if (string.IsNullOrEmpty(uri.Host) || uri.Port is < 1 or > 65535)
+            var authorityText = trimmed.Substring(scheme.Length + 3).TrimEnd('/');
+            var colonIndex = authorityText.LastIndexOf(':');
+            if (colonIndex <= 0 || colonIndex + 1 >= authorityText.Length ||
+                !int.TryParse(authorityText.AsSpan(colonIndex + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var explicitPort) ||
+                explicitPort is < 1 or > 65535)
+                throw new ArgumentException("Proxy host and port are required");
+            if (string.IsNullOrEmpty(uri.Host) || uri.Port != explicitPort)
                 throw new ArgumentException("Proxy host and port are required");
             if (!string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
                 throw new ArgumentException("Proxy URI must not include credentials, query, or fragment");
