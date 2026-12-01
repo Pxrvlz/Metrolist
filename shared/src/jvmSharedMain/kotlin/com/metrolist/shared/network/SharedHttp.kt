@@ -29,6 +29,9 @@ val sharedOkHttpClient: OkHttpClient by lazy {
     OkHttpClient
         .Builder()
         .connectionPool(ConnectionPool(10, 5, TimeUnit.MINUTES))
+        .proxySelector(AppProxyManager.proxySelector)
+        .proxyAuthenticator(AppProxyManager.proxyAuthenticator)
+        .socketFactory(AppProxyManager.socketFactory)
         .eventListenerFactory {
             object : EventListener() {
                 override fun callFailed(

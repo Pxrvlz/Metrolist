@@ -16,10 +16,12 @@ namespace MetroWv2Helper
         private static string? _outputPath;
         private static string _provider = "youtube";
         private static string? _loginUrl;
+        private static string? _proxyServer;
 
         [STAThread]
         static void Main(string[] args)
         {
+            bool readProxyFromStdin = false;
             // Parse arguments
             for (int i = 0; i < args.Length; i++)
             {
@@ -38,11 +40,24 @@ namespace MetroWv2Helper
                 {
                     _provider = args[i + 1].ToLowerInvariant();
                 }
+                else if (args[i] == "--proxy-server" && i + 1 < args.Length)
+                {
+                    _proxyServer = LoginCompletion.ValidateProxyServer(args[i + 1]);
+                }
+                else if (args[i] == "--proxy-stdin")
+                {
+                    readProxyFromStdin = true;
+                }
+            }
+
+            if (readProxyFromStdin)
+            {
+                _proxyServer = LoginCompletion.ValidateProxyServer(Console.In.ReadLine());
             }
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new LoginForm(_outputPath, _provider, _loginUrl));
+            Application.Run(new LoginForm(_outputPath, _provider, _loginUrl, _proxyServer));
         }
     }
 
@@ -52,16 +67,18 @@ namespace MetroWv2Helper
         private readonly string? _outputPath;
         private string _provider;
         private readonly string? _loginUrl;
+        private readonly string? _proxyServer;
         private readonly LoginCompletion _completion = new();
         private readonly Timer _extractionTimer = new() { Interval = 500 };
         private bool _extracting;
         private string? _userDataFolder;
 
-        public LoginForm(string? outputPath, string provider, string? loginUrl)
+        public LoginForm(string? outputPath, string provider, string? loginUrl, string? proxyServer = null)
         {
             _outputPath = outputPath;
             _provider = provider;
             _loginUrl = loginUrl;
+            _proxyServer = proxyServer;
             Text = provider == "spotify" ? "Metrolist login for Spotify" : "Metrolist login for YouTube Music";
             Size = new System.Drawing.Size(800, 800);
             StartPosition = FormStartPosition.CenterScreen;
@@ -81,7 +98,12 @@ namespace MetroWv2Helper
                 TryDeleteDirectory(Path.Combine(localAppData, "Metrolist", "login-helper"));
                 _userDataFolder = Path.Combine(Path.GetTempPath(), "Metrolist-login-" + Guid.NewGuid().ToString("N"));
 
-                var env = await CoreWebView2Environment.CreateAsync(null, _userDataFolder);
+                CoreWebView2EnvironmentOptions? envOptions = null;
+                if (!string.IsNullOrEmpty(_proxyServer))
+                {
+                    envOptions = new CoreWebView2EnvironmentOptions($"--proxy-server={_proxyServer}");
+                }
+                var env = await CoreWebView2Environment.CreateAsync(null, _userDataFolder, envOptions);
                 var controllerOptions = env.CreateCoreWebView2ControllerOptions();
                 controllerOptions.IsInPrivateModeEnabled = true;
                 await _webView.EnsureCoreWebView2Async(env, controllerOptions);

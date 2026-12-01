@@ -46,4 +46,23 @@ try { retry.TryWrite(payload, _ => throw new IOException("Output unavailable"));
 catch (IOException) { }
 Check(!retry.IsCompleted);
 Check(retry.TryWrite(payload, _ => { }));
+
+Check(LoginCompletion.ValidateProxyServer(null) == null);
+Check(LoginCompletion.ValidateProxyServer("  ") == null);
+Check(LoginCompletion.ValidateProxyServer("http://127.0.0.1:7890") == "http://127.0.0.1:7890");
+Check(LoginCompletion.ValidateProxyServer("SOCKS5://[::1]:10808") == "socks5://[::1]:10808");
+foreach (var invalidProxy in new[] {
+    "ftp://127.0.0.1:21",
+    "http://user:pass@127.0.0.1:7890",
+    "http://127.0.0.1:7890/path",
+    "http://127.0.0.1:7890 --no-sandbox",
+    "http://127.0.0.1"
+})
+{
+    var rejected = false;
+    try { LoginCompletion.ValidateProxyServer(invalidProxy); }
+    catch (ArgumentException) { rejected = true; }
+    Check(rejected);
+}
+
 Console.WriteLine("Login completion tests passed");

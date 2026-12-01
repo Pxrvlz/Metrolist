@@ -8,6 +8,8 @@ package com.metrolist.shared.settings
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.constants.WindowsProxyPasswordKey
+import com.metrolist.shared.constants.WindowsProxyUsernameKey
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
@@ -83,6 +85,8 @@ private val secretKeys =
         "deviceConnectPairedDevices",
         "listenTogetherPairedRoomCode",
         "listenTogetherAutoJoinPairedRoom",
+        WindowsProxyUsernameKey,
+        WindowsProxyPasswordKey,
     )
 
 private val settingsWriter =

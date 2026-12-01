@@ -29,6 +29,35 @@ namespace MetroWv2Helper
             }
         }
 
+        public static string? ValidateProxyServer(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var trimmed = value.Trim();
+            if (trimmed.Any(ch => char.IsWhiteSpace(ch) || char.IsControl(ch)))
+                throw new ArgumentException("Proxy server must not contain whitespace or control characters");
+            if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri))
+                throw new ArgumentException("Invalid proxy server URI");
+            var scheme = uri.Scheme.ToLowerInvariant();
+            if (scheme != "http" && scheme != "https" && scheme != "socks5")
+                throw new ArgumentException("Unsupported proxy scheme");
+            var authorityText = trimmed.Substring(scheme.Length + 3).TrimEnd('/');
+            var colonIndex = authorityText.LastIndexOf(':');
+            if (colonIndex <= 0 || colonIndex + 1 >= authorityText.Length ||
+                !int.TryParse(authorityText.AsSpan(colonIndex + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var explicitPort) ||
+                explicitPort is < 1 or > 65535)
+                throw new ArgumentException("Proxy host and port are required");
+            if (string.IsNullOrEmpty(uri.Host) || uri.Port != explicitPort)
+                throw new ArgumentException("Proxy host and port are required");
+            if (!string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+                throw new ArgumentException("Proxy URI must not include credentials, query, or fragment");
+            if (!string.IsNullOrEmpty(uri.AbsolutePath) && uri.AbsolutePath != "/")
+                throw new ArgumentException("Proxy URI must not include a path");
+            var host = uri.HostNameType == UriHostNameType.IPv6 && !uri.Host.StartsWith("[", StringComparison.Ordinal)
+                ? $"[{uri.Host}]"
+                : uri.Host;
+            return $"{scheme}://{host}:{uri.Port}";
+        }
+
         public static YouTubeCredentials? ReadYouTubeCredentials(IReadOnlyDictionary<string, string> cookies, string snapshot)
         {
             if (!new[] { "SAPISID", "__Secure-3PAPISID", "__Secure-1PAPISID" }
