@@ -364,6 +364,7 @@ fun ProxySettingsScreen(colorScheme: ColorScheme) {
                 }
 
                 testResult?.let { result ->
+                    val statusCode = result.statusCode
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         when {
                             result.success -> {
@@ -371,7 +372,7 @@ fun ProxySettingsScreen(colorScheme: ColorScheme) {
                                     text =
                                         stringResource(
                                             Res.string.proxy_test_success,
-                                            result.statusCode ?: 200,
+                                            statusCode ?: 200,
                                             result.latencyMs ?: 0L,
                                         ),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -379,13 +380,12 @@ fun ProxySettingsScreen(colorScheme: ColorScheme) {
                                 )
                             }
 
-                            result.statusCode != null -> {
-                                val code = result.statusCode
+                            statusCode != null -> {
                                 Text(
                                     text =
                                         stringResource(
                                             Res.string.proxy_test_http_error,
-                                            code,
+                                            statusCode,
                                             result.latencyMs ?: 0L,
                                         ),
                                     style = MaterialTheme.typography.bodyMedium,

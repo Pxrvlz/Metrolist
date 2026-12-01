@@ -111,7 +111,7 @@ internal fun shouldBypassProxy(rawHost: String?): Boolean {
     return false
 }
 
-internal fun isIpLiteral(host: String): Boolean {
+fun isIpLiteral(host: String): Boolean {
     val cleaned =
         host
             .trim()
