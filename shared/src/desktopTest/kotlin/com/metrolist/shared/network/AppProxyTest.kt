@@ -9,6 +9,7 @@ import com.metrolist.shared.settings.AppProxyType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -65,7 +66,7 @@ class AppProxyTest {
                 override fun connectFailed(
                     uri: URI?,
                     sa: SocketAddress?,
-                    ioe: java.io.IOException?,
+                    ioe: IOException?,
                 ) = Unit
             }
         val selector =
@@ -157,7 +158,8 @@ class AppProxyTest {
                     .readTimeout(5, TimeUnit.SECONDS)
                     .build()
 
-            client.newCall(Request.Builder().url("http://example.com/hello").build()).execute().use { response ->
+            val request = Request.Builder().url("http://example.com/hello").build()
+            client.newCall(request).execute().use { response ->
                 assertEquals(200, response.code)
                 assertEquals("proxied-ok", response.body.string())
             }
@@ -253,7 +255,8 @@ class AppProxyTest {
                             .readTimeout(5, TimeUnit.SECONDS)
                             .build()
 
-                    client.newCall(Request.Builder().url("http://example.com/socks").build()).execute().use { response ->
+                    val request = Request.Builder().url("http://example.com/socks").build()
+                    client.newCall(request).execute().use { response ->
                         assertEquals(200, response.code)
                         assertEquals("socks5-ok", response.body.string())
                     }

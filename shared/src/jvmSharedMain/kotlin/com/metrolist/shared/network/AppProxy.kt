@@ -112,7 +112,12 @@ internal fun shouldBypassProxy(rawHost: String?): Boolean {
 }
 
 internal fun isIpLiteral(host: String): Boolean {
-    val cleaned = host.trim().removePrefix("[").removeSuffix("]").substringBefore('%')
+    val cleaned =
+        host
+            .trim()
+            .removePrefix("[")
+            .removeSuffix("]")
+            .substringBefore('%')
     return parseIpv4Bytes(cleaned) != null || isIpv6Literal(cleaned)
 }
 
@@ -406,7 +411,12 @@ object AppProxyManager {
 
     private fun fetchTraceInfo(client: OkHttpClient): Pair<String?, String?>? =
         runCatching {
-            val request = Request.Builder().url("https://1.1.1.1/cdn-cgi/trace").get().build()
+            val request =
+                Request
+                    .Builder()
+                    .url("https://1.1.1.1/cdn-cgi/trace")
+                    .get()
+                    .build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@use null
                 val body = readLimitedUtf8(response.body.byteStream(), MAX_TRACE_RESPONSE_BYTES)
